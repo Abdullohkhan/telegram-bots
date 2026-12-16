@@ -1,6 +1,7 @@
 import { Telegraf } from 'telegraf';
 import { PrismaClient } from '@prisma/client';
 import { config } from './config';
+import { startIngestServer } from './ingest/server';
 import { logger } from './utils/logger';
 import { BotContext } from './types/context';
 import { groupMiddleware } from './middlewares/group.middleware';
@@ -85,6 +86,10 @@ async function bootstrap() {
   } else {
     await bot.launch();
     logger.info('Bot started with polling');
+  }
+
+  if (config.ingest.token) {
+    startIngestServer({ ...config.ingest, prisma, expenseService, entryUi, telegram: bot.telegram });
   }
 
   process.once('SIGINT', () => { reminderService.stop(); bot.stop('SIGINT'); prisma.$disconnect(); });

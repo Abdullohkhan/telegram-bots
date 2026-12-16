@@ -1,4 +1,4 @@
-import { Telegraf, Markup } from 'telegraf';
+import { Telegraf, Telegram, Markup } from 'telegraf';
 import { PrismaClient } from '@prisma/client';
 import { localDateInTz } from '@expense-tracker/shared';
 import { BotContext } from '../types/context';
@@ -96,6 +96,15 @@ export class EntryUi {
       reply_parameters: { message_id: replyTo },
       ...markup(kb),
     });
+  }
+
+  /** Chatga yangi xabar sifatida (ctx'siz — masalan Tez bildirishnomasidan kelgan yozuv). */
+  async postNew(telegram: Telegram, chatId: number | string, groupId: string, timezone: string | null, expenseId: string, prefix = ''): Promise<void> {
+    const tz = groupTimeZone(timezone);
+    const v = await this.view(expenseId, groupId, tz);
+    if (!v) throw new Error(`Yangi yozuv topilmadi: ${expenseId}`);
+    const kb = entryKeyboard(v, await this.accountOptions(groupId));
+    await telegram.sendMessage(chatId, formatEntryText(v, todayIn(tz), prefix), markup(kb));
   }
 
   /** Bir xabardan ≥2 yozuv: bitta umumiy javob va "Hammasini bekor qilish" tugmasi. */
