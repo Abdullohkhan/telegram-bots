@@ -80,16 +80,17 @@ async function bootstrap() {
   await applyBotProfile(bot.telegram, config.bot.adminId);
   reminderService.start(bot.telegram);
 
+  // bot.launch() polling'da bot to'xtaguncha qaytmaydi — server undan OLDIN.
+  if (config.ingest.token) {
+    startIngestServer({ ...config.ingest, prisma, expenseService, entryUi, telegram: bot.telegram });
+  }
+
   if (config.bot.webhookUrl && config.nodeEnv === 'production') {
     await bot.launch({ webhook: { domain: config.bot.webhookUrl } });
     logger.info(`Bot started with webhook: ${config.bot.webhookUrl}`);
   } else {
     await bot.launch();
     logger.info('Bot started with polling');
-  }
-
-  if (config.ingest.token) {
-    startIngestServer({ ...config.ingest, prisma, expenseService, entryUi, telegram: bot.telegram });
   }
 
   process.once('SIGINT', () => { reminderService.stop(); bot.stop('SIGINT'); prisma.$disconnect(); });
