@@ -32,7 +32,7 @@ function toNumber(intPart: string, frac?: string): number {
 
 function labelled(text: string, label: RegExp): number | null {
   const m = new RegExp(label.source + String.raw`\s*:?\s*` + MONEY, 'i').exec(text);
-  return m ? toNumber(m[3], m[4]) : null;
+  return m ? toNumber(m[2], m[3]) : null;
 }
 
 export function parseTezNotification(raw: string): TezNotification | null {
